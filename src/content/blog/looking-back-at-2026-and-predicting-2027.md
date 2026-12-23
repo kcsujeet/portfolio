@@ -17,7 +17,7 @@ Then on September 22, 2026, Anthropic released Claude Opus 5.5, and my day-to-da
 
 Other labs kept pushing from there. On November 18, Google shipped Gemini 4 Neon, matching frontier coding quality at roughly three times the speed of Gemini 4 Carbon. Then on December 11, OpenAI released GPT-6.3 Astra.
 
-At this point, nearly 100% of the code I ship is written by AI. I wrote earlier about [moving out of code editors](/blog/goodbye-to-code-editors) and spending my time steering sessions and reading diffs in VS Code's Source Control view instead. Seeing that happen between the start of the year and the fall still feels strange. 2026 looks like the inflection point we'll point back to later as the year software engineering stopped being mostly typing code by hand.
+At this point, nearly 100% of the code I ship is written by AI. I wrote earlier about [moving out of code editors](/blog/goodbye-to-code-editors/) and spending my time steering sessions and reading diffs in VS Code's Source Control view instead. Seeing that happen between the start of the year and the fall still feels strange. 2026 looks like the inflection point we'll point back to later as the year software engineering stopped being mostly typing code by hand.
 
 ## What I expect in 2027
 
@@ -25,7 +25,7 @@ If 2026 was when AI started writing most of my code, 2027 looks like the year th
 
 ### Software factories will move past big companies
 
-People have talked about agent swarms and software factories since 2024, and big companies with dedicated infrastructure and API budgets already run them. A couple of weeks ago, I wrote about why [agent factories aren't for everyday developers](/blog/agent-factories-are-not-for-everyday-developers) yet. When I turned on my own autopilot plugin, it burned through an entire week of my Claude Code quota in a single day, and even juggling a few parallel sessions left me hitting the wall by Thursday.
+People have talked about agent swarms and software factories since 2024, and big companies with dedicated infrastructure and API budgets already run them. A couple of weeks ago, I wrote about why [agent factories aren't for everyday developers](/blog/agent-factories-are-not-for-everyday-developers/) yet. When I turned on my own autopilot plugin, it burned through an entire week of my Claude Code quota in a single day, and even juggling a few parallel sessions left me hitting the wall by Thursday.
 
 On a fixed personal subscription today, the math still breaks. What makes me think mid-size and smaller companies will pick up software factories in 2027 is that the cost side is moving fast from two directions at once.
 
@@ -65,7 +65,7 @@ I already did this on my side project, [Ilamy Calendar](https://ilamy.dev). I dr
 
 On the framework side, I expect consolidation for new projects. When humans wrote every line by hand, developer experience was a big selling point. Frameworks like Vue, Svelte, and Solid won fans largely because they felt nicer to write than React. Once AI writes most of the code, developer ergonomics stop being a moat, and having three or four frameworks that do similar things slightly differently matters much less than sticking with a dominant default the models already know well.
 
-That connects to the AOT compiler point above, with an important split between existing apps and new ones. AOT compilers help existing TypeScript and Ruby codebases stay fast without a rewrite. For brand-new products, though, teams have less reason to pick Ruby on Rails or PHP just for developer ergonomics when AI can write Rust or Go and give them lower server bills and stricter compile-time checks. Even after [seven years of Rails](/blog/seven-years-of-rails), it's hard to ignore where the wind is blowing, and Laravel shipping official Rust and Go frameworks points in the same direction.
+That connects to the AOT compiler point above, with an important split between existing apps and new ones. AOT compilers help existing TypeScript and Ruby codebases stay fast without a rewrite. For brand-new products, though, teams have less reason to pick Ruby on Rails or PHP just for developer ergonomics when AI can write Rust or Go and give them lower server bills and stricter compile-time checks. Even after [seven years of Rails](/blog/seven-years-of-rails/), it's hard to ignore where the wind is blowing, and Laravel shipping official Rust and Go frameworks points in the same direction.
 
 ### Security and AI sandboxes
 
