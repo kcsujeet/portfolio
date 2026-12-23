@@ -7,9 +7,9 @@ tags: ["testing", "bun", "react", "performance", "claude"]
 
 A few days ago I wrote about [what I expect in 2027](/blog/looking-back-at-2026-and-predicting-2027), and one of my guesses was that anything slow becomes the bottleneck now that writing code is fast. Our frontend CI at work was the example I had in mind. The slowest job took 3 minutes and 37 seconds, which felt fine back when a change took me an afternoon to type. Now I'm making small tweaks and pushing constantly, and every one of those pushes meant sitting around waiting for the tests.
 
-I wanted every job under a minute. Bun is known for being fast, and everyone keeps saying how much quicker it is than everything else, so I figured I'd move our installs and tests over from pnpm and Jest and be done with it. I had Claude do most of the hands-on work, the same way I do everything else these days: it ran the trials and the profiling and made the edits, while I steered and decided what we were and weren't going to do.
+I wanted every job under a minute. Bun is known for being fast, and everyone keeps saying how much quicker it is than everything else, so I figured I'd move our whole toolchain over and be done with it: installs from pnpm, tests from Jest, linting and formatting from Biome, and type checks from tsc. I had Claude do most of the hands-on work, the same way I do everything else these days: it ran the trials and the profiling and made the edits, while I steered and decided what we were and weren't going to do.
 
-The first trial came back slower. On a sample of 76 test files, Jest took 11 to 12 seconds and Bun took 19 to 20. I was expecting an easy win, and instead the fast tool was 1.7 times slower than the one I was trying to replace.
+We started with the tests, since they took the most time, and the first trial came back slower. On a sample of 76 test files, Jest took 11 to 12 seconds and Bun took 19 to 20. I was expecting an easy win, and instead the fast tool was 1.7 times slower than the one I was trying to replace.
 
 ## It wasn't Bun's fault
 
@@ -25,7 +25,7 @@ So the same tool that looked 1.7 times slower ended up about 3 times faster on m
 
 ## More machines felt like a shortcut
 
-Moving installs, tests, linting, and type checks to Bun brought the slowest job from 217 seconds down to 98. That's a big drop, but it was still over a minute, and most of what was left was the tests.
+Moving everything to Bun (installs, tests, linting, formatting, and type checks) brought the slowest job from 217 seconds down to 98. That's a big drop, but it was still over a minute, and most of what was left was the tests.
 
 Claude suggested splitting the tests across six jobs instead of three. It would have worked, too, in the sense that the number would have gone down. But the tests themselves would be exactly as slow as before, and we'd just be paying for more machines to hide it. To me that's a band-aid. I wanted the tests to be faster, so I ruled out adding jobs and we went looking for what was making them slow in the first place.
 
