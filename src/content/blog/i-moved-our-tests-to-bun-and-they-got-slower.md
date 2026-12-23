@@ -13,7 +13,7 @@ The first trial came back slower. On a sample of 76 test files, Jest took 11 to 
 
 ## It wasn't Bun's fault
 
-Claude's recommendation was to stay on Jest, because Bun was slower. I didn't buy it. It made no sense to me that Bun would be that much slower, so I pushed back and had Claude dig into what it was doing with all that time.
+Claude's recommendation was to stay on Jest, because Bun was slower. I didn't buy it. I follow [Jarred Sumner](https://x.com/jarredsumner), the creator of Bun, on Twitter, and the guy is a maniac when it comes to performance. He's obsessed with speed, so there was no chance I was going to accept that Bun was just slow. I pushed back and had Claude dig into what it was doing with all that time.
 
 It turned out every single test file was loading our entire icon library. That's 10,752 files, just to draw a handful of icons. Our Jest setup had a small step that rewrote those imports so only the icons you use get loaded, and our Bun trial didn't have it. Once that was fixed, the two were about level.
 
@@ -21,7 +21,7 @@ Then we tried it on more files and Bun fell behind again, because it got slower 
 
 ![Bar chart of Bun's speed against Jest in six local trials, where 1 is as fast as Jest: first try 0.6 times on 76 files, icon imports fixed 1.0 on 76 files, more files 0.8 on 542 files, shared code 1.8 on 542 files, Bun 1.5 2.8 on 704 files, and a newer jsdom 3.1 on 704 files.](./images/faster-tests-bun-vs-jest.png)
 
-So the same tool that looked 1.7 times slower ended up about 3 times faster on my laptop, and most of that first bad result came from our own setup. If I had gone with Claude's first recommendation, I'd have dropped the experiment and I'd be telling people that Bun is slow.
+So the same tool that looked 1.7 times slower ended up about 3 times faster on my laptop, and most of that first bad result came from our own setup.
 
 ## More machines felt like a shortcut
 
