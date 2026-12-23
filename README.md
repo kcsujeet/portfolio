@@ -2,7 +2,7 @@
 
 Personal portfolio and blog for Sujeet KC, Senior Full-Stack Engineer based in Metro Vancouver.
 
-**Live**: [kcsujeet.com.np](https://kcsujeet.com.np)
+**Live**: [kcsujeet.com](https://kcsujeet.com)
 
 ## Stack
 
