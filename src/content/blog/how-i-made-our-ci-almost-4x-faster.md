@@ -5,7 +5,7 @@ pubDate: 2026-12-23T11:37:16-07:00
 tags: ["testing", "ci", "performance", "bun", "jest", "react", "claude"]
 ---
 
-A few days ago I wrote about [what I expect in 2027](/blog/looking-back-at-2026-and-predicting-2027), and one of my guesses was that anything slow becomes the bottleneck now that writing code is fast. Our frontend CI at work was the example I had in mind. The slowest job took 3 minutes and 37 seconds, which felt fine back when a change took me an afternoon to type. Now I'm making small tweaks and pushing constantly, and every one of those pushes meant sitting around waiting for the tests.
+A few days ago I wrote about [what I expect in 2027](/blog/looking-back-at-2026-and-predicting-2027/), and one of my guesses was that anything slow becomes the bottleneck now that writing code is fast. Our frontend CI at work was the example I had in mind. The slowest job took 3 minutes and 37 seconds, which felt fine back when a change took me an afternoon to type. Now I'm making small tweaks and pushing constantly, and every one of those pushes meant sitting around waiting for the tests.
 
 I wanted every job under a minute, and speed was the main reason I looked at Bun. It wasn't the only fast option, though. [Oxc](https://oxc.rs) has a linter, a formatter, and even a type checker now, and I could have put Vitest next to it for the tests. But that's still a bunch of separate tools, each with its own config files, and we already had plenty of those: pnpm for installs, Jest for tests, Biome for linting and formatting, and tsc for type checks. Bun does all of it with one tool and it's exceptionally fast, so I figured I'd move everything over.
 
@@ -95,7 +95,7 @@ When Bun isolates every file the way Jest does, it's only about 1.3 times faster
 
 Speed was the main thing I was after, but having one tool is a very nice bonus. On that branch, Bun installs our packages, runs our tests, lints and formats our code, and checks our types, where we used to need four tools for that.
 
-The branch is still an experiment, and I'm not merging it as it is. The test cleanup is a different story, because it doesn't need Bun at all. The first batch makes our tests faster on Jest too, so I pulled it into its own PR, and that one is in review right now. I went in thinking the new tool would be the whole story, but a good part of the win came from fixing how our tests were written.
+The Bun branch isn't merged yet; the plan is to merge it next year. The test cleanup doesn't have to wait for that, because it doesn't need Bun at all. The first batch makes our tests faster on Jest too, so I pulled it into its own PR, and that one is in review right now. I went in thinking the new tool would be the whole story, but a good part of the win came from fixing how our tests were written.
 
 ## I turned the whole thing into a skill
 
