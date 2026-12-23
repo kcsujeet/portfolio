@@ -1,5 +1,5 @@
 ---
-title: "How to Make Your Tests and CI Faster: What Got Ours Under a Minute"
+title: "Three Minutes Is Too Long: How I Made Our CI Almost 4x Faster"
 description: "How I got our slowest CI job from 3 minutes 37 seconds to 55: moving from Jest to Bun, finding what made our React tests slow, and checking nothing was lost."
 pubDate: 2026-12-23T11:37:16-07:00
 tags: ["testing", "ci", "performance", "bun", "jest", "react", "claude"]
