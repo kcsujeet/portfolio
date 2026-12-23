@@ -21,6 +21,12 @@ const { Content, headings } = await render(post);
 <MainLayout
   title={`${post.data.title} · Sujeet Kc`}
   description={post.data.description}
+  image={post.data.cover?.src}
+  article={{
+    publishedAt: post.data.pubDate,
+    updatedAt: post.data.updatedDate,
+    tags: post.data.tags,
+  }}
 >
   <div class="mx-auto max-w-page">
     <PostLayout post={post} headings={headings}>

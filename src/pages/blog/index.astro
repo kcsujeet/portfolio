@@ -18,8 +18,8 @@ const years = Array.from(grouped.keys()).sort((a, b) => b - a);
 ---
 
 <MainLayout
-  title="Writing · Sujeet Kc"
-  description="Notes on the things I build, debug, and learn."
+  title="Writing on Rails, PostgreSQL, and TypeScript · Sujeet Kc"
+  description="Guides and write-ups by Sujeet Kc on Ruby on Rails, PostgreSQL, TypeScript, React, and AI coding tools, including things that broke in production."
 >
   <div class="mx-auto max-w-page">
     <div class="px-gutter flex flex-wrap gap-x-12 gap-y-6 pt-index-top pb-index-bottom">
@@ -44,7 +44,7 @@ const years = Array.from(grouped.keys()).sort((a, b) => b - a);
           <ol class="m-0 min-w-0 grow basis-list list-none p-0 [&>li:first-child>a]:border-t-0 [&>li:first-child>a]:pt-0">
             {grouped.get(year)?.map((post) => (
               <PostRow
-                href={`/blog/${post.id}`}
+                href={`/blog/${post.id}/`}
                 title={post.data.title}
                 date={post.data.pubDate}
                 minutes={readingTimeMinutes(post.body ?? "")}

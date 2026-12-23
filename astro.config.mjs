@@ -7,7 +7,7 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://kcsujeet.com.np/",
+  site: "https://kcsujeet.com/",
   server: {
     host: true,
     port: 5000,

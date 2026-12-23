@@ -3,19 +3,25 @@ import "../styles/global.css";
 import MobileNav from "@/components/MobileNav.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import { JOB_TITLE, YEARS_IN_WORDS } from "@/config/constants";
+import { JOB_TITLE, SITE_URL, YEARS_IN_WORDS } from "@/config/constants";
 
 type Props = {
   title?: string;
   description?: string;
   /** The homepage ends in the contact block, which carries its own footer. */
   home?: boolean;
+  /** Share image, as a site path. PNG or JPG: link previews do not show SVG. */
+  image?: string;
+  /** Set on blog posts, so search engines and link previews read them as articles. */
+  article?: { publishedAt: Date; updatedAt?: Date; tags: string[] };
 };
 
 const {
   title: pageTitle,
   description: pageDescription,
   home = false,
+  image = "/og.png",
+  article,
 } = Astro.props;
 
 const defaultTitle = "Sujeet Kc · Senior Full-Stack Engineer · Vancouver";
@@ -27,8 +33,12 @@ const finalOgTitle = pageTitle ?? defaultOgTitle;
 const finalDescription = pageDescription ?? defaultDescription;
 
 const logoUrl = "/logo.svg";
-const siteUrl = "https://kcsujeet.com.np/";
-const ogType = "website";
+const siteUrl = SITE_URL;
+const ogType = article ? "article" : "website";
+const imageUrl = new URL(image, siteUrl).href;
+const currentSection = Astro.url.pathname.startsWith("/blog")
+  ? "writing"
+  : undefined;
 const ogSiteName = "Sujeet Kc | Portfolio";
 const keywords =
   "Sujeet Kc, Senior Full-Stack Engineer, Full-Stack Developer, Ruby on Rails Developer, PostgreSQL, Postgres, SQL, REST API, JSON:API, Database Migrations, AWS, Docker, Node.js, Cloudflare Workers, D1, R2, TypeScript, React, AI Coding Tooling, Claude Code, Vancouver Software Engineer, Coquitlam Software Engineer";
@@ -55,7 +65,7 @@ const personSchema = {
     name: "Dalhousie University",
   },
   description: defaultDescription,
-  image: new URL(logoUrl, siteUrl).href,
+  image: new URL("/apple-touch-icon.png", siteUrl).href,
   knowsAbout: [
     "Full-Stack Development",
     "TypeScript",
@@ -83,6 +93,23 @@ const websiteSchema = {
   description: defaultDescription,
   author: "Sujeet Kc",
 };
+
+// https://developers.google.com/search/docs/appearance/structured-data/article
+const articleSchema = article && {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: finalTitle.replace(" · Sujeet Kc", ""),
+  description: finalDescription,
+  url: canonicalURL.href,
+  mainEntityOfPage: canonicalURL.href,
+  image: imageUrl,
+  datePublished: article.publishedAt.toISOString(),
+  dateModified: (article.updatedAt ?? article.publishedAt).toISOString(),
+  keywords: article.tags.join(", "),
+  author: { "@type": "Person", name: "Sujeet Kc", url: siteUrl },
+};
+
+const schemas = [personSchema, websiteSchema, articleSchema].filter(Boolean);
 ---
 
 <html lang="en">
@@ -104,16 +131,25 @@ const websiteSchema = {
     <meta property="og:description" content={finalDescription} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={new URL(logoUrl, siteUrl)} />
+    <meta property="og:image" content={imageUrl} />
     <meta property="og:site_name" content={ogSiteName} />
     <meta property="og:locale" content="en_CA" />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={article.publishedAt.toISOString()} />
+          <meta property="article:modified_time" content={(article.updatedAt ?? article.publishedAt).toISOString()} />
+          {article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+        </>
+      )
+    }
 
     <!-- Twitter Card tags -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@kcsujeet" />
     <meta name="twitter:title" content={finalOgTitle} />
     <meta name="twitter:description" content={finalDescription} />
-    <meta name="twitter:image" content={new URL(logoUrl, siteUrl)} />
+    <meta name="twitter:image" content={imageUrl} />
 
     <link rel="icon" type="image/svg+xml" href={logoUrl} sizes="any" />
     <!-- iOS home screen icon. https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html -->
@@ -121,7 +157,7 @@ const websiteSchema = {
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json" set:html={JSON.stringify([personSchema, websiteSchema])} />
+    <script type="application/ld+json" set:html={JSON.stringify(schemas)} />
   </head>
 
   <body class="bg-background font-sans text-foreground">
@@ -131,11 +167,11 @@ const websiteSchema = {
     >
       Skip to content
     </a>
-    <SiteHeader current={home ? undefined : "writing"} />
+    <SiteHeader current={currentSection} />
     <main id="main" class="min-h-main">
       <slot />
     </main>
     {!home && <SiteFooter />}
-    <MobileNav current={home ? undefined : "writing"} />
+    <MobileNav current={currentSection} />
   </body>
 </html>

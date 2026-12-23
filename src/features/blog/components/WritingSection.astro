@@ -19,7 +19,7 @@ const latest = posts.slice(0, 3);
         <ol class="m-0 list-none p-0">
           {latest.map((post) => (
             <PostRow
-              href={`/blog/${post.id}`}
+              href={`/blog/${post.id}/`}
               title={post.data.title}
               date={post.data.pubDate}
               minutes={readingTimeMinutes(post.body ?? "")}
@@ -27,7 +27,7 @@ const latest = posts.slice(0, 3);
           ))}
         </ol>
         <p class="m-0 border-t border-border py-5.5 text-label">
-          <a href="/blog" class="link">all writing →</a>
+          <a href="/blog/" class="link">all writing →</a>
         </p>
       </div>
     </section>
