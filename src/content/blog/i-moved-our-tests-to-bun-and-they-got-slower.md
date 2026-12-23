@@ -1,0 +1,113 @@
+---
+title: "I Moved Our Tests to Bun and They Got Slower"
+description: "I wanted our three-minute frontend CI under a minute, so I tried moving it to Bun, and the first run came out slower than Jest. Here's where the time was going, how the slowest job got down to 55 seconds, and the Claude skill I got out of it."
+pubDate: 2026-12-23T11:37:16-07:00
+tags: ["testing", "bun", "react", "performance", "claude"]
+---
+
+A few days ago I wrote about [what I expect in 2027](/blog/looking-back-at-2026-and-predicting-2027), and one of my guesses was that anything slow becomes the bottleneck now that writing code is fast. Our frontend CI at work was the example I had in mind. The slowest job took 3 minutes and 37 seconds, which felt fine back when a change took me an afternoon to type. Now I'm making small tweaks and pushing constantly, and every one of those pushes meant sitting around waiting for the tests.
+
+I wanted every job under a minute. Bun is known for being fast, and everyone keeps saying how much quicker it is than everything else, so I figured I'd move our installs and tests over from pnpm and Jest and be done with it. I had Claude do most of the hands-on work, the same way I do everything else these days: it ran the trials and the profiling and made the edits, while I steered and decided what we were and weren't going to do.
+
+The first trial came back slower. On a sample of 76 test files, Jest took 11 to 12 seconds and Bun took 19 to 20. I was expecting an easy win, and instead the fast tool was 1.7 times slower than the one I was trying to replace.
+
+## It wasn't Bun's fault
+
+The first conclusion Claude and I landed on was to stay on Jest, and I could have closed the experiment right there. But it made no sense to me that Bun would be that much slower, so we kept digging into what it was doing with all that time.
+
+It turned out every single test file was loading our entire icon library. That's 10,752 files, just to draw a handful of icons. Our Jest setup had a small step that rewrote those imports so only the icons you use get loaded, and our Bun trial didn't have it. Once that was fixed, the two were about level.
+
+Then we tried it on more files and Bun fell behind again, because it got slower as its memory filled up. What turned it around was letting test files share the code they've already loaded. Jest gives every file a fresh copy of everything, so React and our whole component library get loaded over and over again. With Bun, you can load them once and reuse them. Bun 1.5 also came with a new parallel runner that didn't have the memory problem, and moving to a newer jsdom (the fake browser our tests run in) helped a bit more on top of that.
+
+![Bar chart of Bun's speed against Jest in six local trials, where 1 is as fast as Jest: first try 0.6 times on 76 files, icon imports fixed 1.0 on 76 files, more files 0.8 on 542 files, shared code 1.8 on 542 files, Bun 1.5 2.8 on 704 files, and a newer jsdom 3.1 on 704 files.](./images/faster-tests-bun-vs-jest.png)
+
+So the same tool that looked 1.7 times slower ended up about 3 times faster on my laptop, and most of that first bad result came from our own setup. If I had taken the first number at face value, I'd be telling people today that Bun is slow.
+
+## More machines felt like a shortcut
+
+Moving installs, tests, linting, and type checks to Bun brought the slowest job from 217 seconds down to 98. That's a big drop, but it was still over a minute, and most of what was left was the tests.
+
+Claude suggested splitting the tests across six jobs instead of three. It would have worked, too, in the sense that the number would have gone down. But the tests themselves would be exactly as slow as before, and we'd just be paying for more machines to hide it. To me that's a band-aid. I wanted the tests to be faster, so I ruled out adding jobs and we went looking for what was making them slow in the first place.
+
+## We were rendering the same screen over and over
+
+For most of our tests, the answer was rendering. Say you have an order page and you want to check that it shows the order number and the total. We'd write it like this:
+
+```tsx
+it("shows the order number", () => {
+  renderOrderPage();
+  expect(screen.getByText("Order 1042")).toBeInTheDocument();
+});
+
+it("shows the total", () => {
+  renderOrderPage();
+  expect(screen.getByText("$24.00")).toBeInTheDocument();
+});
+```
+
+There's nothing wrong with this on its own. It's how I've seen most people write tests, and our own testing guide told us to do it: one behavior per test. The problem is that rendering the page is the expensive part, while checking for a piece of text costs almost nothing. A form with ten small things to check gets rendered ten times, and when you have more than 8,000 tests, that adds up fast.
+
+So now we render a screen once and check everything about it in one go:
+
+```tsx
+it("shows the order", () => {
+  renderOrderPage();
+  expect(screen.getByText("Order 1042")).toBeInTheDocument();
+  expect(screen.getByText("$24.00")).toBeInTheDocument();
+});
+```
+
+![Diagram of three checks on the same screen. Before, three tests each render the screen and then make one check. After, one test renders the screen once and makes all three checks.](./images/faster-tests-render-once.png)
+
+A different state still gets its own test, and so does a click that takes you somewhere else, because those need their own render anyway.
+
+Once we started looking, there was more of the same kind of waste. One of our forms had 188 tests in a single file, and each of them rendered the whole form, so a test about one date field was also paying for the grid, the custom fields, and the summary next to it. Some tests were waiting in real time for a polling delay or a full second for something that was never supposed to show up. And jsdom was reading the same CSS from scratch for every test, even though that CSS never changes.
+
+None of these were hard to fix once we could see them. We went through the slowest files in batches, checked the CI times after each one, and kept going.
+
+![Bar chart of the slowest CI job after each step: 217 seconds at the start on pnpm and Jest, 98 after moving to Bun, 86 after reading the CSS once, 75 with cheaper rendering, 72 after merging the first tests, 59 with a lighter setup, 61 and then 55 after merging more tests.](./images/faster-tests-slowest-job.png)
+
+The first bar is the median of 67 CI runs and the rest are one run each, so don't read too much into a few seconds either way. The Bun step also includes the first few test fixes. The 55 seconds is the whole job with setup included; the time spent running tests, added up across all three jobs, went from 468 seconds to 105.
+
+The one that caught me off guard was the package cache. We'd been saving our installed packages between CI runs to make installs faster, and unpacking that cache turned out to be slower than having Bun download everything again. So we deleted it, and CI got faster.
+
+## Did we just delete a bunch of tests?
+
+That was my worry too. We went from 8,684 tests to 7,710, and if somebody showed me that in a PR, I'd ask what happened to the other thousand.
+
+They were merged, and the checks inside them are nearly all still there: 14,581 before and 14,484 after. The 97 that went away were repeats or already covered by the next step of the same test. Still, a count only tells you the checks exist. It doesn't tell you they still catch anything.
+
+So we broke the app on purpose. Claude planted 8,151 small bugs in the code, one at a time, and ran the old and new versions of the merged tests against each of them. The old tests caught 3,780 and the new ones caught 3,777. We looked at the three that got away (one test was pasting text into a field that reacts to every key press, for example), fixed them, and now both catch the same 3,780.
+
+![Bar chart comparing the tests before and after. Tests went from 8,684 to 7,710, checks from 14,581 to 14,484, and planted bugs caught stayed at 3,780.](./images/faster-tests-nothing-lost.png)
+
+There is a tradeoff. When a merged test fails, everything after the failing line doesn't run, so you might fix one thing only to find another one behind it. I can live with that for a CI that finishes in under a minute.
+
+## So, was it worth moving to Bun?
+
+I wanted to know how much of this was really Bun, so we ran the same tests three ways:
+
+![Bar chart of total test time over three jobs: Jest 265 seconds, Bun with each file isolated like Jest 205 seconds, Bun with files sharing a process 79 seconds.](./images/faster-tests-how-much-is-bun.png)
+
+When Bun isolates every file the way Jest does, it's only about 1.3 times faster, and part of that is our lighter test setup. The big jump comes from letting files share a process, and that comes with its own catch: something one test file leaves behind can now break a completely different file. We hit three of those and had to track each one down.
+
+The Bun branch is still an experiment, and we're not merging it as it is. The test cleanup is a different story, because it doesn't need Bun at all. The first batch makes our tests faster on Jest too, so I pulled it into its own PR, and that one is in review right now. I went in thinking the new tool would be the whole story, and a good part of the win came from fixing how we write tests.
+
+## I turned the whole thing into a skill
+
+This took a lot of back and forth. More than once Claude was ready to call it done, or came back with another way to split the work, and I had to keep pushing it to find out why things were slow. I don't want to repeat all of that the next time something is slow, so once we were done, I had Claude turn what we learned into a skill called [`optimize`](https://github.com/kcsujeet/kc-claude-kit/blob/main/plugins/kc-dev/skills/optimize/SKILL.md) in [kc-claude-kit](https://github.com/kcsujeet/kc-claude-kit).
+
+Now when I say "make it faster", Claude has to find where the time goes, take the biggest part, and keep asking why until it has a real cause. "The library is slow" doesn't count as one. It has to time the old and new versions against each other, prove that nothing was lost, and leave "add more machines" for last.
+
+The part I went back and forth on was when it's allowed to stop. My first version had us agree on a number up front, but how would you know what number is even possible before you start? So now it aims for five times faster unless I say otherwise, and treats that as a direction. We didn't get there ourselves, by the way: 217 to 55 seconds is about 3.9 times. It can only call it a day when it can show, with measurements, why each part that's left can't go any lower with the tools we have.
+
+The skill also carries [the notes from this whole run](https://github.com/kcsujeet/kc-claude-kit/blob/main/plugins/kc-dev/skills/optimize/references/typescript-ci.md), including the things we tried that didn't work. It's brand new, so I can't tell you yet how well it does on a slow page or a slow query.
+
+## What I do differently now
+
+- When a new tool looks slow, check your own setup before blaming the tool. Ours was loading 10,752 icon files for every test.
+- Render a screen once and check everything about it, and save a new test for a new state or a new action.
+- Render only the part the test is about, and don't make tests wait in real time.
+- Time your package cache. It might be slower than downloading everything again.
+- Fix the slow tests before paying for more machines.
+- If you change a lot of tests at once, break the app on purpose and see if they still notice.
