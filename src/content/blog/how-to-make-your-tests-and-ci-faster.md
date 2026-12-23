@@ -1,8 +1,8 @@
 ---
-title: "I Moved Our Tests to Bun and They Got Slower"
-description: "I wanted our three-minute frontend CI under a minute, so I tried moving it to Bun, and the first run came out slower than Jest. Here's where the time was going, how the slowest job got down to 55 seconds, and the Claude skill I got out of it."
+title: "How to Make Your Tests and CI Faster: What Got Ours Under a Minute"
+description: "How I got our slowest CI job from 3 minutes 37 seconds to 55: moving from Jest to Bun, finding what made our React tests slow, and checking nothing was lost."
 pubDate: 2026-12-23T11:37:16-07:00
-tags: ["testing", "bun", "react", "performance", "claude"]
+tags: ["testing", "ci", "performance", "bun", "jest", "react", "claude"]
 ---
 
 A few days ago I wrote about [what I expect in 2027](/blog/looking-back-at-2026-and-predicting-2027), and one of my guesses was that anything slow becomes the bottleneck now that writing code is fast. Our frontend CI at work was the example I had in mind. The slowest job took 3 minutes and 37 seconds, which felt fine back when a change took me an afternoon to type. Now I'm making small tweaks and pushing constantly, and every one of those pushes meant sitting around waiting for the tests.
