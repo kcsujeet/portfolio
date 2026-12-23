@@ -7,7 +7,9 @@ tags: ["testing", "bun", "react", "performance", "claude"]
 
 A few days ago I wrote about [what I expect in 2027](/blog/looking-back-at-2026-and-predicting-2027), and one of my guesses was that anything slow becomes the bottleneck now that writing code is fast. Our frontend CI at work was the example I had in mind. The slowest job took 3 minutes and 37 seconds, which felt fine back when a change took me an afternoon to type. Now I'm making small tweaks and pushing constantly, and every one of those pushes meant sitting around waiting for the tests.
 
-I wanted every job under a minute. Bun is known for being fast, and everyone keeps saying how much quicker it is than everything else, so I figured I'd move our whole toolchain over and be done with it: installs from pnpm, tests from Jest, linting and formatting from Biome, and type checks from tsc. I had Claude do most of the hands-on work, the same way I do everything else these days: it ran the trials and the profiling and made the edits, while I steered and decided what we were and weren't going to do.
+I wanted every job under a minute, and I also wanted to unify our toolchain. We had pnpm for installs, Jest for tests, Biome for linting and formatting, and tsc for type checks. Bun can do all of that now, and it's known for being exceptionally fast at it. Being able to do so many things with one tool is a very big win for me even before you get to the speed, so I figured I'd move everything over.
+
+I had Claude do most of the hands-on work, the same way I do everything else these days: it ran the trials and the profiling and made the edits, while I steered and decided what we were and weren't going to do.
 
 We started with the tests, since they took the most time, and the first trial came back slower. On a sample of 76 test files, Jest took 11 to 12 seconds and Bun took 19 to 20. I was expecting an easy win, and instead the fast tool was 1.7 times slower than the one I was trying to replace.
 
@@ -91,7 +93,9 @@ I wanted to know how much of this was really Bun, so we ran the same tests three
 
 When Bun isolates every file the way Jest does, it's only about 1.3 times faster, and part of that is our lighter test setup. The big jump comes from letting files share a process, and that comes with its own catch: something one test file leaves behind can now break a completely different file. We hit three of those and had to track each one down.
 
-The Bun branch is still an experiment, and we're not merging it as it is. The test cleanup is a different story, because it doesn't need Bun at all. The first batch makes our tests faster on Jest too, so I pulled it into its own PR, and that one is in review right now. I went in thinking the new tool would be the whole story, and a good part of the win came from fixing how we write tests.
+Speed was only half of what I was after, though. On that branch, one tool installs our packages, runs our tests, lints and formats our code, and checks our types, where we used to need four. That's a big win for me on its own.
+
+The branch is still an experiment, and we're not merging it as it is. The test cleanup is a different story, because it doesn't need Bun at all. The first batch makes our tests faster on Jest too, so I pulled it into its own PR, and that one is in review right now. I went in thinking the new tool would be the whole story, and a good part of the win came from fixing how we write tests.
 
 ## I turned the whole thing into a skill
 
