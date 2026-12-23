@@ -1,0 +1,14 @@
+---
+// The K and C as two see-through layers, darkest where they overlap.
+// public/logo.svg is the same mark on a dark tile, for the browser tab.
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="8 8 48 48" aria-hidden="true" class={className}>
+  <path class="fill-input" d="M8 8H24V56H8Z"></path>
+  <path
+    class="fill-muted-foreground"
+    d="M56 8V23.5H39A8.5 8.5 0 0 0 39 40.5H56V56H39A24 24 0 0 1 39 8Z"></path>
+  <path class="fill-foreground" d="M24 13.27A24 24 0 0 0 24 50.73Z"></path>
+</svg>

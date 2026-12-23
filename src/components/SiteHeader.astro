@@ -1,4 +1,5 @@
 ---
+import Logo from "@/components/Logo.astro";
 import { NAME } from "@/config/constants";
 
 // Marked on inner pages that belong to a section (the blog is "writing");
@@ -22,7 +23,13 @@ const LINK_CLASS =
   <!-- Phones: one slim row with the name; sections live in the floating
        pill (MobileNav). Wider screens: one row, as in the design. -->
   <div class="px-gutter mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 py-3 md:py-5">
-    <a href="/#top" class="tap font-semibold tracking-name">{NAME}</a>
+    <a
+      href="/#top"
+      class="tap flex items-center gap-2.5 font-semibold tracking-name"
+    >
+      <Logo class="size-5" />
+      {NAME}
+    </a>
     <nav
       aria-label="Primary"
       class="flex gap-x-6 text-label text-muted-foreground max-md:hidden"
